@@ -1,0 +1,235 @@
+<ion-header>
+
+  <ion-toolbar>
+
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/inspecciones">
+      </ion-back-button>
+    </ion-buttons>
+
+    <ion-title>Detalle de inspección</ion-title>
+
+  </ion-toolbar>
+
+</ion-header>
+
+<ion-content>
+
+  <div class="contenedor">
+
+    <div class="centrado" *ngIf="cargando">
+
+      <ion-spinner></ion-spinner>
+
+      <p>Cargando inspección...</p>
+
+    </div>
+
+    <p class="error" *ngIf="error">
+      {{ error }}
+    </p>
+
+    <ng-container *ngIf="inspeccion as item">
+
+      <div class="encabezado">
+
+        <p>{{ item.codigo }}</p>
+
+        <h1>{{ item.sitio }}</h1>
+
+        <ion-chip
+          [color]="item.estado === 'Conforme'
+            ? 'success' : 'danger'">
+
+          {{ item.estado }}
+
+        </ion-chip>
+
+        <ion-chip
+          color="warning"
+          *ngIf="item.severidad">
+
+          {{ item.severidad }}
+
+        </ion-chip>
+
+      </div>
+
+      <ion-card>
+
+        <ion-card-content>
+
+          <h2>Información general</h2>
+
+          <div class="dato">
+
+            <span>Código</span>
+
+            <strong>{{ item.codigo }}</strong>
+
+          </div>
+
+          <div class="dato">
+
+            <span>Sitio o instalación</span>
+
+            <strong>{{ item.sitio }}</strong>
+
+          </div>
+
+          <div class="dato">
+
+            <span>Tipo de inspección</span>
+
+            <strong>{{ item.tipo }}</strong>
+
+          </div>
+
+          <div class="dato">
+
+            <span>Fecha</span>
+
+            <strong>
+              {{ item.fecha | date:'dd/MM/yyyy':'UTC' }}
+            </strong>
+
+          </div>
+
+          <div class="dato">
+
+            <span>Estado</span>
+
+            <strong>{{ item.estado }}</strong>
+
+          </div>
+
+          <div class="dato" *ngIf="item.severidad">
+
+            <span>Severidad</span>
+
+            <strong>{{ item.severidad }}</strong>
+
+          </div>
+
+        </ion-card-content>
+
+      </ion-card>
+
+      <ion-card>
+
+        <ion-card-content>
+
+          <h2>Observaciones</h2>
+
+          <p>
+            {{ item.observaciones || 'Sin observaciones' }}
+          </p>
+
+        </ion-card-content>
+
+      </ion-card>
+
+      <ion-card>
+
+        <ion-card-content>
+
+          <h2>Seguimiento</h2>
+
+          <div class="dato">
+
+            <span>Requiere seguimiento</span>
+
+            <strong>
+              {{ item.seguimiento ? 'Sí' : 'No' }}
+            </strong>
+
+          </div>
+
+          <div class="dato" *ngIf="item.seguimiento">
+
+            <span>Fecha de seguimiento</span>
+
+            <strong>
+              {{ item.fecha_seguimiento |
+                 date:'dd/MM/yyyy':'UTC' }}
+            </strong>
+
+          </div>
+
+        </ion-card-content>
+
+      </ion-card>
+
+      <ion-card>
+
+        <ion-card-content>
+
+          <h2>Evidencia fotográfica</h2>
+
+          <p>Presiona una fotografía para ampliarla.</p>
+
+          <div class="galeria">
+
+            <button
+              type="button"
+              class="foto"
+              *ngFor="let foto of fotos"
+              (click)="abrirFoto(foto)">
+
+              <img
+                [src]="foto"
+                alt="Evidencia de inspección">
+
+            </button>
+
+          </div>
+
+          <p *ngIf="!fotos.length && !cargando">
+            No hay fotografías disponibles.
+          </p>
+
+        </ion-card-content>
+
+      </ion-card>
+
+    </ng-container>
+
+  </div>
+
+  <ion-modal
+    [isOpen]="modalAbierto"
+    (didDismiss)="cerrarFoto()">
+
+    <ng-template>
+
+      <ion-header>
+
+        <ion-toolbar>
+
+          <ion-title>Fotografía</ion-title>
+
+          <ion-buttons slot="end">
+
+            <ion-button (click)="cerrarFoto()">
+              Cerrar
+            </ion-button>
+
+          </ion-buttons>
+
+        </ion-toolbar>
+
+      </ion-header>
+
+      <ion-content class="visor">
+
+        <img
+          [src]="fotoSeleccionada"
+          alt="Fotografía ampliada">
+
+      </ion-content>
+
+    </ng-template>
+
+  </ion-modal>
+
+</ion-content>

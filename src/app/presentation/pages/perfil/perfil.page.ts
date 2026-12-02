@@ -1,4 +1,9 @@
-import { Component, inject } from '@angular/core';
+import {
+  Component,
+  inject,
+  ChangeDetectorRef
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -14,7 +19,6 @@ import {
   IonButton,
   IonCard,
   IonCardContent,
-  LoadingController,
   ToastController
 } from '@ionic/angular';
 
@@ -49,19 +53,22 @@ import {
 export class PerfilPage {
 
   private auth = inject(AuthService);
-  private loadingCtrl = inject(LoadingController);
   private toastCtrl = inject(ToastController);
+  private cdr = inject(ChangeDetectorRef);
 
   usuario: User | null = null;
   guardando = false;
+  cargando = true;
+  error = '';
 
   async ngOnInit() {
+    await this.cargar();
+  }
 
-    const loading = await this.loadingCtrl.create({
-      message: 'Cargando perfil...'
-    });
+  async cargar() {
 
-    await loading.present();
+    this.cargando = true;
+    this.error = '';
 
     try {
 
@@ -69,16 +76,19 @@ export class PerfilPage {
         this.auth.getProfile()
       );
 
-    } catch {
+      console.log('Perfil cargado correctamente');
 
-      await this.mensaje(
-        'No fue posible cargar el perfil',
-        'danger'
-      );
+    } catch (error: any) {
+
+      console.error('Error perfil:', error.status);
+
+      this.error = error.error?.mensaje ||
+        'No fue posible cargar el perfil';
 
     } finally {
 
-      await loading.dismiss();
+      this.cargando = false;
+      this.cdr.detectChanges();
 
     }
   }
@@ -90,56 +100,44 @@ export class PerfilPage {
     }
 
     this.guardando = true;
-
-    const loading = await this.loadingCtrl.create({
-      message: 'Guardando cambios...'
-    });
-
-    await loading.present();
+    this.error = '';
 
     try {
 
       const respuesta = await firstValueFrom(
         this.auth.updateProfile({
-          nombre_completo: this.usuario.nombre_completo.trim(),
-          telefono: this.usuario.telefono.trim(),
-          cargo: this.usuario.cargo.trim(),
-          zona: this.usuario.zona.trim()
+          nombre_completo:
+            this.usuario.nombre_completo.trim(),
+          telefono:
+            this.usuario.telefono.trim(),
+          cargo:
+            this.usuario.cargo.trim(),
+          zona:
+            this.usuario.zona.trim()
         })
       );
 
       this.usuario = respuesta.usuario;
 
-      await this.mensaje(
-        'Perfil actualizado correctamente',
-        'success'
-      );
+      const toast = await this.toastCtrl.create({
+        message: 'Perfil actualizado correctamente',
+        duration: 2500,
+        color: 'success',
+        position: 'bottom'
+      });
+
+      await toast.present();
 
     } catch (error: any) {
 
-      await this.mensaje(
-        error.error?.mensaje ||
-        'Error al actualizar el perfil',
-        'danger'
-      );
+      this.error = error.error?.mensaje ||
+        'Error al actualizar el perfil';
 
     } finally {
 
       this.guardando = false;
-      await loading.dismiss();
+      this.cdr.detectChanges();
 
     }
-  }
-
-  async mensaje(texto: string, color: string) {
-
-    const toast = await this.toastCtrl.create({
-      message: texto,
-      duration: 2500,
-      color,
-      position: 'bottom'
-    });
-
-    await toast.present();
   }
 }

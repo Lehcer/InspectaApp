@@ -14,6 +14,20 @@
 </ion-header>
 
 <ion-content>
+  <div class="contenedor" *ngIf="cargando">
+  Cargando perfil...
+</div>
+
+<div class="contenedor" *ngIf="error">
+  <p class="error">{{ error }}</p>
+
+  <ion-button
+    expand="block"
+    *ngIf="!usuario"
+    (click)="cargar()">
+    Reintentar
+  </ion-button>
+</div>
 
   <div class="contenedor" *ngIf="usuario as user">
 

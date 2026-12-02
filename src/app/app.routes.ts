@@ -32,6 +32,14 @@ export const routes: Routes = [
       import('./presentation/pages/perfil/perfil.page')
         .then(m => m.PerfilPage)
   },
+
+  {
+  path: 'detalle-inspeccion/:id',
+  canActivate: [authGuard],
+  loadComponent: () =>
+    import('./presentation/pages/detalle-inspeccion/detalle-inspeccion.page')
+      .then(m => m.DetalleInspeccionPage)
+},
   {
     path: '',
     redirectTo: 'login',
