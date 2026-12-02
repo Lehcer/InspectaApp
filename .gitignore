@@ -74,3 +74,15 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+
+# Backend
+backend/node_modules/
+backend/.env
+backend/data/
+backend/uploads/
+
+# Archivos compilados
+*.apk
+*.jks
+*.keystore
