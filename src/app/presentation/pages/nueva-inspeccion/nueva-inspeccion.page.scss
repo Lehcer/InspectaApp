@@ -1,0 +1,81 @@
+ion-toolbar {
+  --background: #16365c;
+  --color: white;
+}
+
+ion-content {
+  --background: #edf2f7;
+  --color: #172b4d;
+}
+
+.contenedor {
+  max-width: 700px;
+  margin: auto;
+  padding: 20px;
+}
+
+h2 {
+  color: #16365c;
+  font-weight: 700;
+}
+
+h3 {
+  color: #16365c;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+ion-card {
+  --background: white;
+  --color: #172b4d;
+  margin: 16px 0;
+  border-radius: 16px;
+}
+
+ion-input,
+ion-select,
+ion-textarea {
+  --color: #172b4d;
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+
+ion-toggle {
+  --track-background-checked: #16365c;
+  margin: 12px 0;
+}
+
+ion-button {
+  --border-radius: 10px;
+  margin-top: 14px;
+}
+
+ion-button:not([color="danger"]) {
+  --background: #16365c;
+  --color: white;
+}
+
+.error {
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(140px, 1fr)
+  );
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.foto {
+  text-align: center;
+}
+
+.foto img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 10px;
+}

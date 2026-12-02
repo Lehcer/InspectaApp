@@ -1,0 +1,263 @@
+<ion-header>
+
+  <ion-toolbar>
+
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/inspecciones">
+      </ion-back-button>
+    </ion-buttons>
+
+    <ion-title>Nueva inspección</ion-title>
+
+  </ion-toolbar>
+
+</ion-header>
+
+<ion-content>
+
+  <div class="contenedor">
+
+    <h2>Registro de inspección</h2>
+
+    <p>Completa los datos y adjunta la evidencia fotográfica.</p>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+
+      <ion-card>
+
+        <ion-card-content>
+
+          <h3>Información general</h3>
+
+          <ion-input
+            label="Sitio o instalación"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="sitio"
+            maxlength="60">
+          </ion-input>
+
+          <small class="error" *ngIf="invalido('sitio')">
+            Ingresa entre 5 y 60 caracteres.
+          </small>
+
+          <ion-select
+            label="Tipo de inspección"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="tipo_id">
+
+            <ion-select-option
+              *ngFor="let tipo of tipos"
+              [value]="tipo.id">
+
+              {{ tipo.nombre }}
+
+            </ion-select-option>
+
+          </ion-select>
+
+          <small class="error" *ngIf="invalido('tipo_id')">
+            Selecciona un tipo de inspección.
+          </small>
+
+          <ion-input
+            type="date"
+            label="Fecha de inspección"
+            labelPlacement="stacked"
+            fill="outline"
+            [max]="hoy"
+            formControlName="fecha">
+          </ion-input>
+
+          <small class="error" *ngIf="invalido('fecha')">
+            La fecha es obligatoria y no puede ser futura.
+          </small>
+
+        </ion-card-content>
+
+      </ion-card>
+
+      <ion-card>
+
+        <ion-card-content>
+
+          <h3>Resultado de inspección</h3>
+
+          <ion-select
+            label="Estado"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="estado">
+
+            <ion-select-option value="Conforme">
+              Conforme
+            </ion-select-option>
+
+            <ion-select-option value="No conforme">
+              No conforme
+            </ion-select-option>
+
+          </ion-select>
+
+          <div *ngIf="form.controls.estado.value === 'No conforme'">
+
+            <ion-select
+              label="Severidad"
+              labelPlacement="stacked"
+              fill="outline"
+              formControlName="severidad">
+
+              <ion-select-option value="Baja">Baja</ion-select-option>
+              <ion-select-option value="Media">Media</ion-select-option>
+              <ion-select-option value="Alta">Alta</ion-select-option>
+              <ion-select-option value="Crítica">Crítica</ion-select-option>
+
+            </ion-select>
+
+            <small class="error" *ngIf="invalido('severidad')">
+              Selecciona la severidad.
+            </small>
+
+          </div>
+
+          <ion-textarea
+            label="Observaciones"
+            labelPlacement="stacked"
+            fill="outline"
+            [rows]="4"
+            formControlName="observaciones">
+          </ion-textarea>
+
+          <small class="error" *ngIf="invalido('observaciones')">
+            Ingresa al menos 20 caracteres.
+          </small>
+
+        </ion-card-content>
+
+      </ion-card>
+
+      <ion-card>
+
+        <ion-card-content>
+
+          <h3>Seguimiento</h3>
+
+          <ion-toggle formControlName="seguimiento">
+            Requiere seguimiento
+          </ion-toggle>
+
+          <div *ngIf="form.controls.seguimiento.value">
+
+            <ion-input
+              type="date"
+              label="Fecha de seguimiento"
+              labelPlacement="stacked"
+              fill="outline"
+              formControlName="fecha_seguimiento">
+            </ion-input>
+
+            <small
+              class="error"
+              *ngIf="form.controls.fecha_seguimiento.touched &&
+                (form.hasError('seguimientoInvalido') ||
+                 form.hasError('seguimientoRequerido'))">
+
+              La fecha debe ser posterior a la inspección.
+
+            </small>
+
+          </div>
+
+        </ion-card-content>
+
+      </ion-card>
+
+      <ion-card>
+
+        <ion-card-content>
+
+          <h3>Evidencia fotográfica</h3>
+
+          <p>Fotografías: {{ fotos.length }} / 3</p>
+
+          <p>Mínimo requerido: {{ minimoFotos }}</p>
+
+          <ion-button
+            type="button"
+            expand="block"
+            [disabled]="fotos.length >= 3 || capturando || loading"
+            (click)="tomarFoto()">
+
+            Tomar fotografía
+
+          </ion-button>
+
+          <div class="galeria">
+
+            <div
+              class="foto"
+              *ngFor="let foto of fotos; let i = index">
+
+              <img
+                [src]="foto.preview"
+                alt="Evidencia de inspección">
+
+              <ion-button
+                type="button"
+                size="small"
+                fill="outline"
+                [disabled]="capturando || loading"
+                (click)="tomarFoto(i)">
+
+                Repetir
+
+              </ion-button>
+
+              <ion-button
+                type="button"
+                size="small"
+                color="danger"
+                [disabled]="capturando || loading"
+                (click)="eliminarFoto(i)">
+
+                Eliminar
+
+              </ion-button>
+
+            </div>
+
+          </div>
+
+          <small class="error" *ngIf="fotos.length < minimoFotos">
+            Debes adjuntar la cantidad mínima de fotografías.
+          </small>
+
+        </ion-card-content>
+
+      </ion-card>
+
+      <p class="error" *ngIf="error">
+        {{ error }}
+      </p>
+
+      <ion-button
+        expand="block"
+        type="submit"
+        [disabled]="form.invalid ||
+          fotos.length < minimoFotos ||
+          loading || capturando || cargandoTipos">
+
+        <ion-spinner *ngIf="loading"></ion-spinner>
+
+        <span *ngIf="!loading">
+          Guardar inspección
+        </span>
+
+      </ion-button>
+
+    </form>
+
+  </div>
+
+</ion-content>

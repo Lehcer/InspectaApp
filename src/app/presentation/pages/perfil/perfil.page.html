@@ -1,0 +1,125 @@
+<ion-header>
+
+  <ion-toolbar>
+
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/inspecciones">
+      </ion-back-button>
+    </ion-buttons>
+
+    <ion-title>Mi perfil</ion-title>
+
+  </ion-toolbar>
+
+</ion-header>
+
+<ion-content>
+
+  <div class="contenedor" *ngIf="usuario as user">
+
+    <div class="identidad">
+
+      <div class="avatar">
+        {{ user.nombre_completo.charAt(0).toUpperCase() }}
+      </div>
+
+      <h2>{{ user.nombre_completo }}</h2>
+
+      <p>{{ user.correo }}</p>
+
+      <p>Carné: {{ user.carne }}</p>
+
+    </div>
+
+    <ion-card>
+
+      <ion-card-content>
+
+        <h2>Información personal</h2>
+
+        <form #perfilForm="ngForm" (ngSubmit)="guardar()">
+
+          <ion-input
+            label="Nombre completo"
+            labelPlacement="stacked"
+            fill="outline"
+            name="nombre"
+            [(ngModel)]="user.nombre_completo"
+            #nombre="ngModel"
+            required
+            minlength="3"
+            maxlength="150">
+          </ion-input>
+
+          <small class="error"
+            *ngIf="nombre.invalid && (nombre.touched || nombre.dirty)">
+            Ingresa un nombre válido.
+          </small>
+
+          <ion-input
+            label="Teléfono"
+            labelPlacement="stacked"
+            fill="outline"
+            type="tel"
+            name="telefono"
+            [(ngModel)]="user.telefono"
+            #telefono="ngModel"
+            required
+            pattern="[0-9]{8}">
+          </ion-input>
+
+          <small class="error"
+            *ngIf="telefono.invalid && (telefono.touched || telefono.dirty)">
+            Ingresa un teléfono de 8 dígitos.
+          </small>
+
+          <ion-input
+            label="Cargo"
+            labelPlacement="stacked"
+            fill="outline"
+            name="cargo"
+            [(ngModel)]="user.cargo"
+            #cargo="ngModel"
+            required
+            maxlength="100">
+          </ion-input>
+
+          <small class="error"
+            *ngIf="cargo.invalid && (cargo.touched || cargo.dirty)">
+            El cargo es obligatorio.
+          </small>
+
+          <ion-input
+            label="Zona asignada"
+            labelPlacement="stacked"
+            fill="outline"
+            name="zona"
+            [(ngModel)]="user.zona"
+            #zona="ngModel"
+            required
+            maxlength="100">
+          </ion-input>
+
+          <small class="error"
+            *ngIf="zona.invalid && (zona.touched || zona.dirty)">
+            La zona es obligatoria.
+          </small>
+
+          <ion-button
+            expand="block"
+            type="submit"
+            [disabled]="perfilForm.invalid || guardando">
+
+            Guardar cambios
+
+          </ion-button>
+
+        </form>
+
+      </ion-card-content>
+
+    </ion-card>
+
+  </div>
+
+</ion-content>

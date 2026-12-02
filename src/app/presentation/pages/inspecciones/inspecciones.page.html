@@ -1,0 +1,143 @@
+<ion-header>
+
+  <ion-toolbar>
+
+    <ion-title>InspectaApp</ion-title>
+
+    <ion-buttons slot="end">
+
+      <ion-button (click)="perfil()">
+        Perfil
+      </ion-button>
+
+      <ion-button (click)="salir()">
+        Salir
+      </ion-button>
+
+    </ion-buttons>
+
+  </ion-toolbar>
+
+</ion-header>
+
+<ion-content>
+
+  <ion-refresher
+    slot="fixed"
+    (ionRefresh)="cargar($event)">
+
+    <ion-refresher-content>
+    </ion-refresher-content>
+
+  </ion-refresher>
+
+  <div class="bienvenida">
+
+    <small>Inspector · {{ carne }}</small>
+
+    <h2>{{ inspector }}</h2>
+
+    <p>Mis inspecciones</p>
+
+    <ion-button expand="block" (click)="nueva()">
+      + Nueva inspección
+    </ion-button>
+
+  </div>
+
+  <ion-searchbar
+    placeholder="Buscar sitio o código"
+    [(ngModel)]="busqueda">
+  </ion-searchbar>
+
+  <ion-segment [(ngModel)]="filtro">
+
+    <ion-segment-button value="Todas">
+      <ion-label>Todas</ion-label>
+    </ion-segment-button>
+
+    <ion-segment-button value="Conforme">
+      <ion-label>Conformes</ion-label>
+    </ion-segment-button>
+
+    <ion-segment-button value="No conforme">
+      <ion-label>No conformes</ion-label>
+    </ion-segment-button>
+
+  </ion-segment>
+
+  <div class="estado" *ngIf="loading">
+
+    <ion-spinner></ion-spinner>
+
+    <p>Cargando inspecciones...</p>
+
+  </div>
+
+  <div class="estado" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <div
+    class="estado"
+    *ngIf="!loading && !error && filtradas.length === 0">
+
+    No se encontraron inspecciones.
+
+  </div>
+
+  <ion-card
+    *ngFor="let item of filtradas"
+    button
+    (click)="detalle(item.id)">
+
+    <div class="inspection-row">
+
+      <img
+        *ngIf="fotos[item.id]"
+        [src]="fotos[item.id]"
+        alt="Evidencia fotográfica">
+
+      <div class="inspection-info">
+
+        <ion-card-header>
+
+          <small>{{ item.codigo }}</small>
+
+          <ion-card-title>
+            {{ item.sitio }}
+          </ion-card-title>
+
+        </ion-card-header>
+
+        <ion-card-content>
+
+          <p>{{ item.tipo }}</p>
+
+          <p>{{ item.fecha | date:'dd/MM/yyyy':'UTC' }}</p>
+
+          <ion-chip
+            [color]="item.estado === 'Conforme'
+              ? 'success' : 'danger'">
+
+            {{ item.estado }}
+
+          </ion-chip>
+
+          <ion-chip
+            color="warning"
+            *ngIf="item.severidad">
+
+            {{ item.severidad }}
+
+          </ion-chip>
+
+        </ion-card-content>
+
+      </div>
+
+    </div>
+
+  </ion-card>
+
+</ion-content>

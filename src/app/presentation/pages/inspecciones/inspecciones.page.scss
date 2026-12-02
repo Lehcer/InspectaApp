@@ -1,0 +1,84 @@
+ion-toolbar {
+  --background: #16365c;
+  --color: white;
+}
+
+ion-content {
+  --background: #edf2f7;
+  --color: #172b4d;
+}
+
+.bienvenida {
+  background: #16365c;
+  color: white;
+  padding: 24px;
+  border-radius: 0 0 24px 24px;
+  margin-bottom: 12px;
+}
+
+.bienvenida h2 {
+  font-weight: 700;
+  margin: 8px 0;
+}
+
+.bienvenida ion-button {
+  --background: white;
+  --color: #16365c;
+  --border-radius: 10px;
+}
+
+ion-segment {
+  padding: 4px 10px;
+}
+
+ion-segment-button {
+  font-size: 11px;
+  --color: #64748b;
+  --color-checked: #16365c;
+  --indicator-color: #16365c;
+}
+
+ion-card {
+  --background: white;
+  --color: #172b4d;
+  border-radius: 14px;
+  margin: 14px;
+}
+
+ion-card-title {
+  --color: #16365c;
+  font-size: 18px;
+}
+
+.inspection-row {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+}
+
+.inspection-row img {
+  width: 85px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.inspection-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.estado {
+  text-align: center;
+  padding: 30px;
+  color: #64748b;
+}
+
+ion-searchbar {
+  --background: #ffffff;
+  --color: #16365c;
+  --placeholder-color: #64748b;
+  --icon-color: #64748b;
+  --border-radius: 12px;
+  --box-shadow: none;
+}
