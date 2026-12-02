@@ -5,7 +5,7 @@ import {
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
@@ -21,7 +21,7 @@ import {
   IonCardContent,
   IonChip,
   IonModal,
-  IonSpinner
+  IonSpinner, AlertController
 } from '@ionic/angular';
 
 import {
@@ -31,6 +31,8 @@ import {
 import {
   API_URL
 } from '../../../core/config/api.config';
+
+import { InspectionService } from '../../../infrastructure/services/inspection.service';
 
 @Component({
   selector: 'app-detalle-inspeccion',
@@ -55,6 +57,10 @@ import {
 })
 export class DetalleInspeccionPage {
 
+  private router = inject(Router);
+  private alerts = inject(AlertController);
+  private service = inject(InspectionService);
+  eliminando = false;
   private route = inject(ActivatedRoute);
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
@@ -156,5 +162,30 @@ export class DetalleInspeccionPage {
 
     this.limpiarFotos();
 
+  }
+
+  async confirmarEliminar() {
+    if (!this.inspeccion || this.eliminando) return;
+    const alert = await this.alerts.create({
+      header: 'Eliminar inspección',
+      message: '¿Deseas eliminar esta inspección y sus fotografías? Esta acción no se puede deshacer.',
+      buttons: [{ text: 'Cancelar', role: 'cancel' }, { text: 'Eliminar', role: 'confirm' }]
+    });
+    await alert.present();
+    const result = await alert.onDidDismiss();
+    if (result.role !== 'confirm' || !this.inspeccion || this.eliminando) return;
+    this.eliminando = true;
+    this.cdr.detectChanges();
+    try {
+      await firstValueFrom(this.service.delete(this.inspeccion.id));
+      this.limpiarFotos();
+      this.inspeccion = null;
+      await this.router.navigateByUrl('/inspecciones', { replaceUrl: true });
+    } catch (error: any) {
+      this.error = error.error?.mensaje || 'No fue posible eliminar la inspección';
+    } finally {
+      this.eliminando = false;
+      this.cdr.detectChanges();
+    }
   }
 }

@@ -8,9 +8,10 @@ export class GetInspectionsUseCase {
         private repository: IInspectionRepository
     ) {}
 
-    async execute(userId: number) {
+    async execute(userId: number, estado?: string) {
 
-        return this.repository.findAll(userId);
+        const items = await this.repository.findAll(userId);
+        return estado ? items.filter(item => item.estado === estado) : items;
 
     }
 
@@ -32,4 +33,8 @@ export class GetInspectionsUseCase {
 
     }
 
+
+    async delete(userId: number, inspectionId: number) {
+        return this.repository.delete(userId, inspectionId);
+    }
 }

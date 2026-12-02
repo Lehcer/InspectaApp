@@ -192,6 +192,9 @@
 
       </ion-card>
 
+      <ion-button expand="block" color="danger" [disabled]="eliminando || cargando" (click)="confirmarEliminar()">
+        {{ eliminando ? 'Eliminando...' : 'Eliminar inspección' }}
+      </ion-button>
     </ng-container>
 
   </div>

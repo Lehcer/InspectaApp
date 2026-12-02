@@ -223,4 +223,24 @@ export class InspectionRepository
 
         return this.mapInspection(rows[0]);
     }
+
+    async delete(userId: number, inspectionId: number): Promise<string[] | null> {
+        const connection = await pool.getConnection();
+        try {
+            await connection.beginTransaction();
+            const [rows] = await connection.execute<RowDataPacket[]>(
+                'SELECT id FROM inspecciones WHERE id = ? AND usuario_id = ? FOR UPDATE',
+                [inspectionId, userId]);
+            if (!rows.length) { await connection.rollback(); return null; }
+            const [photos] = await connection.execute<RowDataPacket[]>(
+                'SELECT ruta_imagen FROM fotografias WHERE inspeccion_id = ?', [inspectionId]);
+            await connection.execute('DELETE FROM fotografias WHERE inspeccion_id = ?', [inspectionId]);
+            await connection.execute('DELETE FROM inspecciones WHERE id = ? AND usuario_id = ?', [inspectionId, userId]);
+            await connection.commit();
+            return photos.map(photo => String(photo.ruta_imagen));
+        } catch (error) {
+            await connection.rollback();
+            throw error;
+        } finally { connection.release(); }
+    }
 }

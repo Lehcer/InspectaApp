@@ -55,8 +55,12 @@ export class InspectionController {
 
         try {
 
-            const inspections =
-                await this.getUseCase.execute(req.userId!);
+            const estado = req.query.estado;
+            if (estado !== undefined && estado !== 'Conforme' && estado !== 'No conforme') {
+                res.status(400).json({ mensaje: 'Estado invalido' });
+                return;
+            }
+            const inspections = await this.getUseCase.execute(req.userId!, estado);
 
             res.json(inspections);
 
@@ -226,6 +230,25 @@ export class InspectionController {
                         ? error.message
                         : 'Error al registrar inspeccion'
             });
+        }
+    };
+
+    delete = async (req: AuthRequest, res: Response) => {
+        try {
+            const id = Number(req.params.id);
+            if (!Number.isSafeInteger(id) || id <= 0) {
+                res.status(400).json({ mensaje: 'Identificador invalido' }); return;
+            }
+            const photos = await this.getUseCase.delete(req.userId!, id);
+            if (photos === null) {
+                res.status(404).json({ mensaje: 'Inspeccion no encontrada' }); return;
+            }
+            const results = await Promise.allSettled(photos.filter(name => /^[a-f0-9-]{36}\.(jpg|png)$/.test(name)).map(name => fs.unlink(path.join(UPLOAD_DIR, name))));
+            for (const result of results) if (result.status === 'rejected') console.error('Limpieza de foto:', result.reason);
+            res.json({ mensaje: 'Inspeccion eliminada correctamente' });
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ mensaje: 'Error al eliminar inspeccion' });
         }
     };
 }

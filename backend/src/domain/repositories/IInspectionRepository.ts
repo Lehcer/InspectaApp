@@ -22,4 +22,6 @@ export interface IInspectionRepository {
         inspectionId: number
     ): Promise<Inspection | null>;
 
+
+    delete(userId: number, inspectionId: number): Promise<string[] | null>;
 }

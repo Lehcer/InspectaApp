@@ -57,4 +57,8 @@ export class InspectionService {
     );
 
   }
+
+  delete(id: number) {
+    return this.http.delete<{ mensaje: string }>(`${API_URL}/inspecciones/${id}`);
+  }
 }

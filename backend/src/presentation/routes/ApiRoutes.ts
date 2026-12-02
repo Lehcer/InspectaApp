@@ -205,4 +205,6 @@ router.get(
     }
 );
 
+router.delete('/inspecciones/:id', authMiddleware, inspectionController.delete);
+
 export default router;

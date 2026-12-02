@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
@@ -35,7 +35,6 @@ import {
   CameraSource
 } from '@capacitor/camera';
 
-import { Capacitor } from '@capacitor/core';
 import { firstValueFrom } from 'rxjs';
 
 import {
@@ -125,6 +124,7 @@ export class NuevaInspeccionPage {
   private service = inject(InspectionService);
   private router = inject(Router);
   private alertController = inject(AlertController);
+  private cdr = inject(ChangeDetectorRef);
 
   tipos: InspectionType[] = [];
 
@@ -267,87 +267,88 @@ export class NuevaInspeccionPage {
 
   }
 
-  async tomarFoto(indice?: number) {
 
-    if (this.capturando || this.loading) {
-      return;
-    }
+async tomarFoto(indice?: number) {
 
-    if (indice === undefined && this.fotos.length >= 3) {
-      return;
-    }
-
-    this.capturando = true;
-    this.error = '';
-
-    try {
-
-      if (Capacitor.isNativePlatform()) {
-
-        const permisos = await Camera.checkPermissions();
-
-        if (permisos.camera !== 'granted') {
-
-          const resultado = await Camera.requestPermissions({
-            permissions: ['camera']
-          });
-
-          if (resultado.camera !== 'granted') {
-            this.error = 'Debes permitir el acceso a la cámara';
-            return;
-          }
-
-        }
-      }
-
-      const foto = await Camera.getPhoto({
-        quality: 70,
-        width: 1280,
-        height: 1280,
-        allowEditing: false,
-        resultType: CameraResultType.Uri,
-        source: CameraSource.Camera
-      });
-
-      if (!foto.webPath) {
-        return;
-      }
-
-      const response = await fetch(foto.webPath);
-      const blob = await response.blob();
-
-      if (blob.size > 5 * 1024 * 1024) {
-        this.error = 'La fotografía supera los 5 MB';
-        return;
-      }
-
-      if (!['image/jpeg', 'image/png'].includes(blob.type)) {
-        this.error = 'La fotografía debe ser JPEG o PNG';
-        return;
-      }
-
-      const nuevaFoto = {
-        preview: foto.webPath,
-        blob,
-        nombre: `evidencia-${Date.now()}.${blob.type === 'image/png' ? 'png' : 'jpg'}`
-      };
-
-      if (indice !== undefined) {
-        this.fotos[indice] = nuevaFoto;
-      } else {
-        this.fotos.push(nuevaFoto);
-      }
-
-    } catch {
-
-      this.error = 'Captura cancelada o cámara no disponible';
-
-    } finally {
-
-      this.capturando = false;
-
-    }
+  if (this.capturando || this.loading) {
+    return;
   }
+
+  if (indice === undefined && this.fotos.length >= 3) {
+    return;
+  }
+
+  this.capturando = true;
+  this.error = '';
+  this.cdr.detectChanges();
+
+  try {
+
+    const foto = await Camera.getPhoto({
+      quality: 70,
+      width: 1280,
+      height: 1280,
+      allowEditing: false,
+      resultType: CameraResultType.Base64,
+      source: CameraSource.Camera,
+      saveToGallery: false
+    });
+
+    if (!foto.base64String) {
+      throw new Error('No se recibió la fotografía');
+    }
+
+    const formato = foto.format === 'png' ? 'png' : 'jpeg';
+    const mime = `image/${formato}`;
+
+    const binario = atob(foto.base64String);
+    const bytes = new Uint8Array(binario.length);
+
+    for (let i = 0; i < binario.length; i++) {
+      bytes[i] = binario.charCodeAt(i);
+    }
+
+    const blob = new Blob([bytes], {
+      type: mime
+    });
+
+    if (blob.size > 5 * 1024 * 1024) {
+      this.error = 'La fotografía supera los 5 MB';
+      return;
+    }
+
+    const nuevaFoto = {
+      preview: `data:${mime};base64,${foto.base64String}`,
+      blob: blob,
+      nombre: `evidencia-${Date.now()}.${formato === 'png' ? 'png' : 'jpg'}`
+    };
+
+    if (indice !== undefined) {
+
+      this.fotos = this.fotos.map(
+        (actual, i) => i === indice ? nuevaFoto : actual
+      );
+
+    } else {
+
+      this.fotos = [...this.fotos, nuevaFoto];
+
+    }
+
+  } catch (error: any) {
+
+    console.error('Error de cámara:', error);
+
+    this.error = error?.message ||
+      'Captura cancelada o cámara no disponible';
+
+  } finally {
+
+    this.capturando = false;
+    this.cdr.detectChanges();
+
+  }
+}
 
   eliminarFoto(indice: number) {
 
